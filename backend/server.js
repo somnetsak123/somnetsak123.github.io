@@ -1,8 +1,10 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const fs =require('fs');
+const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
+const jwt = require('jsonwebtoken');
 
 const app = express();
 const port = 3000;
@@ -16,6 +18,37 @@ app.use('/image/uploads', express.static(path.join(__dirname, '../public/image/u
 
 const dbPath = path.join(__dirname, 'db.json');
 
+// --- AUTHENTICATION ---
+const { ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET } = process.env;
+
+app.post('/api/login', (req, res) => {
+    const { username, password } = req.body;
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: '1h' });
+        res.json({ token });
+    } else {
+        res.status(401).send('Invalid credentials');
+    }
+});
+
+// --- MIDDLEWARE FOR API PROTECTION ---
+const authenticateJWT = (req, res, next) => {
+    const authHeader = req.headers.authorization;
+    if (authHeader) {
+        const token = authHeader.split(' ')[1]; // Bearer <token>
+        jwt.verify(token, JWT_SECRET, (err, user) => {
+            if (err) {
+                return res.sendStatus(403); // Forbidden
+            }
+            req.user = user;
+            next();
+        });
+    } else {
+        res.sendStatus(401); // Unauthorized
+    }
+};
+
+
 // Multer setup for file uploads
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -28,7 +61,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage });
 
-// Get all portfolio items
+// Get all portfolio items (publicly accessible)
 app.get('/api/portfolio', (req, res) => {
   fs.readFile(dbPath, 'utf8', (err, data) => {
     if (err) {
@@ -38,8 +71,9 @@ app.get('/api/portfolio', (req, res) => {
   });
 });
 
+// --- PROTECTED ROUTES ---
 // Add a new portfolio item
-app.post('/api/portfolio', upload.single('image'), (req, res) => {
+app.post('/api/portfolio', authenticateJWT, upload.single('image'), (req, res) => {
   fs.readFile(dbPath, 'utf8', (err, data) => {
     if (err) {
       return res.status(500).send('Error reading database');
@@ -68,7 +102,7 @@ app.post('/api/portfolio', upload.single('image'), (req, res) => {
 });
 
 // Update a portfolio item
-app.put('/api/portfolio/:id', upload.single('image'), (req, res) => {
+app.put('/api/portfolio/:id', authenticateJWT, upload.single('image'), (req, res) => {
   const id = parseInt(req.params.id, 10);
   fs.readFile(dbPath, 'utf8', (err, data) => {
     if (err) {
@@ -103,7 +137,7 @@ app.put('/api/portfolio/:id', upload.single('image'), (req, res) => {
 
 
 // Delete a portfolio item
-app.delete('/api/portfolio/:id', (req, res) => {
+app.delete('/api/portfolio/:id', authenticateJWT, (req, res) => {
   const id = parseInt(req.params.id, 10);
   fs.readFile(dbPath, 'utf8', (err, data) => {
     if (err) {

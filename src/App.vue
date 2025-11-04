@@ -6,8 +6,8 @@ const showMenu = ref<boolean>(false)
 </script>
 
 <template>
-  <div :class="`tw:h-screen tw:flex tw:flex-col ${$q.dark.isActive ? 'dark' : ''}`">
-    <header class="shadow-lg tw:z-10">
+  <q-layout view="hHh lpR fFf" :class="`${$q.dark.isActive ? 'dark' : ''}`">
+    <q-header class="shadow-lg tw:z-10">
       <q-toolbar
         class="q-pa-md tw:flex tw:gap-2 surface-0 tw:text-black tw:dark:text-white tw:z-10"
       >
@@ -83,14 +83,12 @@ const showMenu = ref<boolean>(false)
           <q-icon name="mdi-theme-light-dark" size="18px" class="tw:opacity-50" />
         </q-btn>
       </q-toolbar>
-    </header>
+    </q-header>
 
-    <section class="tw:h-full tw:w-full tw:flex-grow tw:overflow-y-auto">
-      <q-card class="tw:h-full no-border-radius surface-2">
-        <router-view />
-      </q-card>
-    </section>
-  </div>
+    <q-page-container>
+      <router-view />
+    </q-page-container>
+  </q-layout>
 </template>
 
 <style>
