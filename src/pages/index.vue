@@ -1,108 +1,32 @@
 <script setup lang="ts">
 import Card from '@/components/card.vue'
 import Contact from '@/components/contact.vue'
-
+import { listCard } from '@/data/listCard'
 import { ref } from 'vue'
 
 const btnToggle = ref<string>('1')
 
-const listCard = ref<
-  {
-    link?: string
-    image: string[]
-    title: string
-    content: string
-    sw: string[]
-    type: Number
-  }[]
->([
-  {
-    link: 'https://edm.frappet.synology.me/',
-    image: ['/image/jws/jws.jpg', '/image/jws/page.jpg'],
-    title: 'Enterprise Document Management (EDM)',
-    content:
-      'เป็นโปรแกรมสำหรับจัดการเอกสารในองค์กร ความสามารถหลักเก็บเอกสารจัดการได้เหมือนโครงสร้างไฟล์โฟลเดอร์อย่างปลอดภัยประสิทธิ์ภาพสูง',
-    sw: ['Vue', 'Quasar'],
-    type: 2,
-  },
-  {
-    link: 'https://job-tracking.case-collection.com/',
-    image: ['/image/jws/1.png', '/image/jws/2.png'],
-    title: 'Job Worker Service (JWS)',
-    content:
-      'เป็นระบบการจัดการข้อมูลเพื่อไว้ใช้สำหรับการทำรายการ ในการติดตามกระบวนการต่างๆ ในการนำเข้าแรงงาน',
-    sw: ['Vue', 'Quasar', 'OCR'],
-    type: 2,
-  },
-  {
-    image: [],
-    title: 'POC',
-    content: 'POC ต้นแบบ จัดการฐานข้อมูลคลังคำศัพท์ของพจนสนุกรม',
-    sw: ['Vue', 'Quasar', 'Ai'],
-    type: 2,
-  },
-  {
-    link: 'https://hrms-renew.case-collection.com/',
-    image: ['/image/hrms/image.jpeg', '/image/hrms/3.png'],
-    title: 'HRMS',
-    content:
-      'เป็นระบบจัดการบุคคลภายใน เช่นการลา วินัย ออกคำสั่ง  โครงสร้างหน่วยงาน มีการทำ STT แล้วเอา Ai มาทำเป็นมาแปลงเป็น schema ในการส่ง api ',
-    sw: ['Vue', 'Quasar', 'Ai'],
-    type: 2,
-  },
-  {
-    image: ['/image/certificate/visual-storytelling-with-ai.jpg'],
-    title: 'Visual Storytelling with Ai',
-    content:
-      'Visual Storytelling with Ai จะเป็นการนำเสนอเกี่ยวกับกระบวนการเรียนรู้ AI เพื่อให้ผู้เรียนรู้จักการสังเกต วิเคราะห์ ทำความเข้าใจ เรียนรู้ และประเมิน ได้อย่างเป็นขั้นตอน รวมถึงได้เรียนรู้เกี่ยวกับระบบการทำงานของคนและ AI ว่ามีความแตกต่างกันอย่างไร',
-    sw: [],
-    type: 3,
-  },
-  {
-    image: ['/image/certificate/chat-gpt.jpg'],
-    title: 'ประเด็นจริยธรรมของ ChatGPT ที่ควรใส่ใจ',
-    content: '',
-    sw: [],
-    type: 3,
-  },
-  {
-    image: ['/image/certificate/ai-money.jpg'],
-    title: 'การเงินกับ Ai สองเรื่องใกล้ตัวในชีวิตประจำวัน',
-    content: '',
-    sw: [],
-    type: 3,
-  },
-  {
-    image: ['/image/certificate/cer-1.jpg'],
-    title: 'เกียรติบัตรผ่านการฝึกงาน  CAT',
-    content: '',
-    sw: [],
-    type: 3,
-  },
-  {
-    image: ['/image/certificate/cer-2.jpg'],
-    title: 'เกียรติบัตรคนดีศรีเชียงใหม่',
-    content: '',
-    sw: [],
-    type: 3,
-  },
-])
+function scrollTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+}
 </script>
 
 <template>
   <q-card-section
     id="หน้าแรก"
-    class="tw:h-10/10 tw:text-black bg-linear-violet tw:grid tw:grid-row-3 tw:gap-3 tw:justify-items-center tw:items-center"
+    class="q-pa-md tw:h-10/10 tw:text-black bg-linear-violet tw:grid tw:grid-row-3 tw:gap-3 tw:justify-items-center tw:items-center"
   >
-    <q-btn round class="q-pa-sm surface-0">
+    <q-btn round class="q-pa-sm surface-0" aria-label="My Avatar">
       <q-avatar size="100px"> 👨‍💻 </q-avatar>
     </q-btn>
 
     <div class="tw:flex tw:flex-col tw:items-center">
-      <h class="tw:text-white tw:text-5xl tw:md:text-6xl tw:font-bold tw:mb-4">สวัสดี ฉันคือ</h>
-      <h class="tw:text-3xl tw:md:text-4xl tw:font-light tw:mb-6 tw:text-purple-200">
+      <h1 class="tw:text-white tw:text-5xl tw:md:text-6xl tw:font-bold tw:mb-4">สวัสดี ฉันคือ</h1>
+      <h2
+        class="tw:text-3xl tw:md:text-4xl tw:font-light tw:mb-6 tw:text-white tw:text-center"
+      >
         นักพัฒนาเว็บไซต์
-      </h>
+      </h2>
       <p class="tw:text-white tw:text-xl tw:mb-8 tw:max-w-2xl tw:mx-auto text-center">
         ยินดีต้อนรับสู่เว็บไซต์ผลงานของฉัน ที่นี่คุณจะได้เห็นโปรเจกต์และทักษะต่างๆ ที่ฉันได้พัฒนามา
       </p>
@@ -114,7 +38,7 @@ const listCard = ref<
         size="xl"
         unelevated
         rounded
-        href="#ผลงาน"
+        @click="scrollTo('ผลงาน')"
         label="ดูผลงาน"
       >
       </q-btn>
@@ -123,12 +47,18 @@ const listCard = ref<
 
   <q-card-section
     id="เกี่ยวกับฉัน"
-    class="tw:text-black tw:dark:text-white tw:text-black surface-0 tw:grid tw:gap-3 tw:justify-items-center tw:items-center"
+    class="q-pa-md tw:text-black tw:dark:text-white tw:text-black surface-0 tw:grid tw:gap-3 tw:justify-items-center tw:items-center"
   >
     <h3 class="tw:font-bold q-mt-auto">เกี่ยวกับฉัน</h3>
     <div :class="`tw:flex tw:flex-col tw:gap-4 `">
       <div class="tw:grid tw:justify-items-center">
-        <q-btn round class="bg-linear-violet" href="pdf/Portfolio-1.pdf" target="_blank">
+        <q-btn
+          round
+          class="bg-linear-violet"
+          href="pdf/Portfolio-1.pdf"
+          target="_blank"
+          aria-label="Download my portfolio as a PDF"
+        >
           <q-avatar size="100px">🎨 </q-avatar>
         </q-btn>
       </div>
@@ -176,7 +106,7 @@ const listCard = ref<
 
   <q-card-section
     id="ผลงาน"
-    class="tw:text-black tw:dark:text-white tw:text-black surface-1 tw:grid tw:gap-3 tw:justify-items-center tw:items-center"
+    class="q-pa-md tw:text-black tw:dark:text-white tw:text-black surface-1 tw:grid tw:gap-3 tw:justify-items-center tw:items-center"
   >
     <div class="text-center">
       <h3 class="tw:font-bold">ผลงานของฉัน</h3>

@@ -77,7 +77,9 @@ const randomGradientClasses = computed(() => {
           :navigation="props.image.length > 1"
           infinite
         >
-          <q-carousel-slide v-for="(v, i) in props.image" :name="i" :img-src="v" />
+          <q-carousel-slide v-for="(v, i) in props.image" :name="i">
+            <q-img :src="v" :alt="props.title" />
+          </q-carousel-slide>
 
           <template v-slot:control>
             <q-carousel-control position="bottom-right" :offset="[18, 18]">
@@ -89,6 +91,7 @@ const randomGradientClasses = computed(() => {
                 text-color="primary"
                 :icon="imageFullscreen ? 'fullscreen_exit' : 'fullscreen'"
                 @click="imageFullscreen = !imageFullscreen"
+                :aria-label="imageFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'"
               />
             </q-carousel-control>
           </template>
