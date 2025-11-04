@@ -9,6 +9,11 @@ const router = createRouter({
       name: 'home',
       component: () => import('@/pages/index.vue'),
     },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('@/pages/admin.vue'),
+    },
   ],
 })
 

@@ -1,0 +1,133 @@
+const express = require('express');
+const cors = require('cors');
+const fs =require('fs');
+const path = require('path');
+const multer = require('multer');
+
+const app = express();
+const port = 3000;
+
+app.use(cors());
+app.use(express.json());
+
+// Serve static files from the public directory
+app.use('/image/uploads', express.static(path.join(__dirname, '../public/image/uploads')));
+
+
+const dbPath = path.join(__dirname, 'db.json');
+
+// Multer setup for file uploads
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.join(__dirname, '../public/image/uploads'));
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
+
+const upload = multer({ storage: storage });
+
+// Get all portfolio items
+app.get('/api/portfolio', (req, res) => {
+  fs.readFile(dbPath, 'utf8', (err, data) => {
+    if (err) {
+      return res.status(500).send('Error reading database');
+    }
+    res.json(JSON.parse(data).portfolio);
+  });
+});
+
+// Add a new portfolio item
+app.post('/api/portfolio', upload.single('image'), (req, res) => {
+  fs.readFile(dbPath, 'utf8', (err, data) => {
+    if (err) {
+      return res.status(500).send('Error reading database');
+    }
+
+    const db = JSON.parse(data);
+    const newId = db.portfolio.length > 0 ? Math.max(...db.portfolio.map(p => p.id)) + 1 : 1;
+    const newItem = {
+      id: newId,
+      title: req.body.title,
+      content: req.body.content,
+      image: req.file ? [`/image/uploads/${req.file.filename}`] : [],
+      sw: req.body.sw ? req.body.sw.split(',') : [],
+      type: 2 // Defaulting to type 2 for new website entries
+    };
+
+    db.portfolio.push(newItem);
+
+    fs.writeFile(dbPath, JSON.stringify(db, null, 2), (err) => {
+      if (err) {
+        return res.status(500).send('Error writing to database');
+      }
+      res.status(201).json(newItem);
+    });
+  });
+});
+
+// Update a portfolio item
+app.put('/api/portfolio/:id', upload.single('image'), (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  fs.readFile(dbPath, 'utf8', (err, data) => {
+    if (err) {
+      return res.status(500).send('Error reading database');
+    }
+
+    let db = JSON.parse(data);
+    const itemIndex = db.portfolio.findIndex(item => item.id === id);
+
+    if (itemIndex === -1) {
+      return res.status(404).send('Item not found');
+    }
+
+    const updatedItem = {
+      ...db.portfolio[itemIndex],
+      title: req.body.title,
+      content: req.body.content,
+      // If a new image is uploaded, update the path. Otherwise, keep the old one.
+      image: req.file ? [`/image/uploads/${req.file.filename}`] : db.portfolio[itemIndex].image,
+    };
+
+    db.portfolio[itemIndex] = updatedItem;
+
+    fs.writeFile(dbPath, JSON.stringify(db, null, 2), (err) => {
+      if (err) {
+        return res.status(500).send('Error writing to database');
+      }
+      res.json(updatedItem);
+    });
+  });
+});
+
+
+// Delete a portfolio item
+app.delete('/api/portfolio/:id', (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  fs.readFile(dbPath, 'utf8', (err, data) => {
+    if (err) {
+      return res.status(500).send('Error reading database');
+    }
+
+    let db = JSON.parse(data);
+    const initialLength = db.portfolio.length;
+    db.portfolio = db.portfolio.filter(item => item.id !== id);
+
+    if (db.portfolio.length === initialLength) {
+      return res.status(404).send('Item not found');
+    }
+
+    fs.writeFile(dbPath, JSON.stringify(db, null, 2), (err) => {
+      if (err) {
+        return res.status(500).send('Error writing to database');
+      }
+      res.status(204).send(); // No Content
+    });
+  });
+});
+
+
+app.listen(port, () => {
+  console.log(`Backend server listening at http://localhost:${port}`);
+});

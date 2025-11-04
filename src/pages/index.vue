@@ -1,10 +1,24 @@
 <script setup lang="ts">
 import Card from '@/components/card.vue'
 import Contact from '@/components/contact.vue'
-import { listCard } from '@/data/listCard'
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+
+const VITE_API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const btnToggle = ref<string>('1')
+const portfolioData = ref<any[]>([])
+
+onMounted(async () => {
+  try {
+    const response = await fetch(`${VITE_API_BASE_URL}/api/portfolio`)
+    if (!response.ok) {
+      throw new Error('Network response was not ok')
+    }
+    portfolioData.value = await response.json()
+  } catch (error) {
+    console.error('There has been a problem with your fetch operation:', error)
+  }
+})
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
@@ -128,7 +142,7 @@ function scrollTo(id: string) {
 
     <div class="tw:grid tw:md:grid-cols-2 tw:gap-3 text-center">
       <Card
-        v-for="v in listCard.filter((v) => {
+        v-for="v in portfolioData.filter((v) => {
           if (btnToggle === '1') return true
 
           if (btnToggle === '2' && v.type === 2) return true
